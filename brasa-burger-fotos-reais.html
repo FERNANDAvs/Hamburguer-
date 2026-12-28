@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Brasa Burger</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+/* layout: palco 3D fixo; cenas de rolagem passam por cima; cardápio e pedido ao final */
+:root{--bg:#0b0a0d;--panel:#17141a;--fg:#f5ead8;--mute:#b9ab9a;--ember:#ff6a1a;--cheddar:#ffb627;--line:#ffffff22;
+--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--body:"Instrument Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:hidden}
+h1,h2,h3{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.9;margin:0;text-wrap:balance}
+h1{font-size:clamp(4.2rem,17vw,11rem)}
+h2{font-size:clamp(2.6rem,9vw,5.5rem)}
+p{margin:0;max-width:42ch}
+.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+#bgfx,#stage,#grain{position:fixed;inset:0;width:100%;height:100%}
+#bgfx{z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(90% 60% at 50% 45%,#3a1708 0,#140b0c 45%,var(--bg) 80%)}
+.word{position:absolute;left:0;white-space:nowrap;font:900 34vh/1 var(--disp);color:transparent;-webkit-text-stroke:1px #ff6a1a38;will-change:transform}
+#w1{top:8%}#w2{top:55%;-webkit-text-stroke-color:#ffb62724}
+#stage{z-index:1;pointer-events:none;display:block}
+#grain{z-index:30;pointer-events:none;opacity:.07;mix-blend-mode:screen}
+.bar{position:fixed;left:0;right:0;height:3.2vh;background:#000;z-index:20;pointer-events:none}
+.bar.t{top:0;height:calc(3.2vh + env(safe-area-inset-top,0px))}.bar.b{bottom:0}
+#prog{position:fixed;left:0;bottom:3.2vh;height:2px;background:var(--ember);z-index:21;width:0}
+header{position:fixed;left:0;right:0;top:calc(3.2vh + env(safe-area-inset-top,0px));z-index:22;display:flex;justify-content:space-between;align-items:center;padding-block:8px}
+.logo{font:900 1.6rem var(--disp);letter-spacing:.06em;color:var(--fg);text-decoration:none}.logo b{color:var(--ember)}
+button,.btn{font:600 .85rem var(--body);color:var(--fg);background:#0b0a0dbb;border:1px solid var(--line);border-radius:2px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--cheddar)}
+button[aria-pressed="true"],.go{background:var(--ember);border-color:var(--ember);color:#160800}
+:focus-visible{outline:2px solid var(--cheddar);outline-offset:2px}
+main{position:relative;z-index:2}
+.scene{min-height:130vh;position:relative}
+.cap{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding-bottom:calc(9vh + 56px);text-shadow:0 2px 18px #000}
+.cap p{color:var(--mute)}
+
+#hero h1 span{display:block;color:var(--ember)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.spec{font:600 1.2rem var(--disp);letter-spacing:.08em;color:var(--cheddar);text-transform:uppercase}
+#dock{position:fixed;z-index:22;right:max(10px,env(safe-area-inset-right,0px));top:17%;display:flex;flex-direction:column;gap:6px;transition:opacity .3s}
+#dock button{padding:8px 10px;font-size:.75rem}
+#dock.off{opacity:0;visibility:hidden}
+#touch{position:fixed;z-index:3;left:8%;right:22%;top:16%;height:36%;touch-action:pan-y;cursor:grab}
+#touch.off{display:none}
+.tag{position:fixed;z-index:4;pointer-events:none;font:600 .95rem var(--disp);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;opacity:0;border-bottom:1px solid var(--cheddar);text-shadow:0 1px 6px #000;left:0;top:0}
+section.solid{background:var(--bg);padding-block:14vh;position:relative;z-index:5}
+.wrap{max-width:1000px;margin:auto}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:32px}
+.item{background:var(--panel);border-top:3px solid var(--ember);padding:20px;display:flex;flex-direction:column;gap:10px}
+.item h3{font-size:2rem}.item p{color:var(--mute);flex:1}
+.item div{display:flex;justify-content:space-between;align-items:center}
+.price{font:900 1.7rem var(--disp);color:var(--cheddar);font-variant-numeric:tabular-nums}
+#cart{margin-top:40px;border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:12px}
+#list{list-style:none;padding:0;margin:0}
+#list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+input,textarea{font:inherit;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:11px;width:100%}
+.note{font-size:.85rem;color:var(--mute)}
+#fail{display:none;color:var(--cheddar)}
+@media(min-width:800px){.cap{justify-content:center;padding-bottom:0}#touch{left:35%;right:12%;top:12%;height:76%}h1{font-size:clamp(5rem,10vw,10rem)}.cap>*{max-width:36vw}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.shot{position:relative;height:100vh;height:100svh;overflow:hidden;margin-bottom:4px}
+.shot .img{position:absolute;inset:-12% 0;background:#1a0f0c center/cover no-repeat;will-change:transform}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000d),radial-gradient(transparent 45%,#000b)}
+.txt{position:absolute;z-index:1;left:0;right:0;bottom:9vh;text-shadow:0 2px 16px #000}.txt p{margin:10px 0}.txt small{color:var(--mute)}
+</style>
+
+<div class="bar t"></div><div class="bar b"></div><div id="prog"></div>
+<header class="pad"><a class="logo" href="#hero">BRASA<b>.</b></a><div class="row"><button id="trailer" aria-pressed="false">▶ Trailer</button><a class="btn go" href="#menu">Pedir</a></div></header>
+<main><section class="shot" id="hero"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h1>O grande burger</h1><p>Uma produção em brasa viva. Role para assistir.</p><small>Foto: amirali mirhashemian / Unsplash</small></div></section><section class="shot"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h2>Camada por camada</h2><p>Pão, salada, queijo e carne.</p><small>Foto: David Foodphototasty / Unsplash</small></div></section><section class="shot"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h2>A carne</h2><p>Selada na brasa e suculenta.</p><small>Foto: amirali mirhashemian / Unsplash</small></div></section><section class="shot"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1667329829058-ac191ba4a905?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h2>Gergelim</h2><p>Brioche dourado com queijo derretendo.</p><small>Foto: Adam Bartoszewicz / Unsplash</small></div></section><section class="shot"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1606131731446-5568d87113aa?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h2>Frescor</h2><p>Alface e molho no ponto.</p><small>Foto: Mario @wondermario__ / Unsplash</small></div></section><section class="shot"><div class="img" style="background-image:url('https://images.unsplash.com/photo-1610440042657-612c34d95e9f?auto=format&fit=crop&w=1400&q=75')"></div><div class="txt pad"><h2>Em cartaz</h2><p>Agora escolha o seu.</p><small>Foto: Eiliv Aceron / Unsplash</small></div></section><section class="solid pad" id="menu"><div class="wrap"><h2>Em cartaz</h2><p class="note">Cardápio e preços de exemplo. Troque pelos da sua casa.</p><div class="menu" id="cards"></div>
+<div id="cart"><h3 style="font-size:2rem">Seu pedido</h3><ul id="list"></ul><div class="price" id="total">R$ 0,00</div>
+<input id="nome" placeholder="Seu nome" aria-label="Seu nome"><input id="end" placeholder="Endereço de entrega" aria-label="Endereço de entrega">
+<button class="go" id="copy">Copiar pedido</button><textarea id="out" rows="6" hidden aria-label="Texto do pedido"></textarea><p class="note" id="msg" role="status">Copie o pedido e envie no WhatsApp da loja. Nada é enviado automaticamente.</p></div></div></section>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- cardápio e pedido ---------- */
+const menu=[["O Blockbuster",42,"Dois blends de 120 g, cheddar, bacon, salada completa e molho da casa no brioche."],
+["O Clássico",32,"Um blend de 150 g, cheddar, alface, tomate e picles."],
+["Cena Pós-Créditos",38,"Carne de 150 g, cheddar duplo, cebola caramelizada e bacon."],
+["Protagonista Verde",34,"Burger de grão-de-bico, queijo, salada fresca e molho de ervas."],
+["Batata de Estúdio",18,"Porção rústica crocante com páprica defumada."],
+["Milk-shake Matinê",22,"Baunilha ou chocolate, 400 ml."]];
+const cart={}, brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+$('#cards').innerHTML=menu.map((m,i)=>`<article class="item"><h3>${m[0]}</h3><p>${m[2]}</p><div><span class="price">${brl(m[1])}</span><button data-add="${i}">Adicionar</button></div></article>`).join('');
+function draw(){const k=Object.keys(cart);
+$('#list').innerHTML=k.length?k.map(i=>`<li><span>${cart[i]}× ${menu[i][0]}</span><button data-del="${i}" aria-label="Remover um ${menu[i][0]}">−</button></li>`).join(''):'<li class="note">Seu pedido está vazio. Adicione um item acima.</li>';
+$('#total').textContent=brl(k.reduce((s,i)=>s+cart[i]*menu[i][1],0));$('#out').hidden=true}
+draw();
+document.addEventListener('click',e=>{const a=e.target.dataset.add,d=e.target.dataset.del;
+if(a!==undefined){cart[a]=(cart[a]||0)+1;draw();e.target.textContent='Adicionado ✓';setTimeout(()=>e.target.textContent='Adicionar',900)}
+if(d!==undefined){if(--cart[d]<=0)delete cart[d];draw()}});
+$('#copy').onclick=()=>{if(!Object.keys(cart).length){$('#msg').textContent='Adicione um item antes de copiar.';return}
+const t='Pedido Brasa\n'+Object.keys(cart).map(i=>cart[i]+'x '+menu[i][0]).join('\n')+'\nTotal: '+$('#total').textContent+'\nNome: '+$('#nome').value+'\nEndereço: '+$('#end').value;
+const fb=()=>{const o=$('#out');o.hidden=false;o.value=t;o.select();$('#msg').textContent='Selecione o texto acima e copie.'};
+navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$('#msg').textContent='Pedido copiado. Cole no WhatsApp da loja.',fb):fb()};
+
+/* ---------- trailer (rolagem automática) ---------- */
+let playing=false,py=0;
+function setPlay(v){playing=v;py=scrollY;document.documentElement.style.scrollBehavior=v?'auto':'';$('#trailer').setAttribute('aria-pressed',v);$('#trailer').textContent=v?'❚❚ Pausar':'▶ Trailer'}
+$('#trailer').onclick=()=>{if(!playing&&scrollY>=$('#menu').offsetTop-innerHeight)scrollTo(0,0);setPlay(!playing)};
+['wheel','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(playing&&!e.target.closest('header'))setPlay(false)},{passive:true}));
+
+const shots=$$('.shot');
+function move(){if(!reduce)shots.forEach((e,i)=>{const r=e.getBoundingClientRect(),p=Math.max(-1,Math.min(1,(r.top+r.height/2-innerHeight/2)/innerHeight));e.firstChild.style.transform=`translateY(${p*-9}%) scale(${1+(1-Math.abs(p))*(i%2?.16:.08)})`});
+$('#prog').style.width=Math.min(100,scrollY/(document.body.scrollHeight-innerHeight)*100)+'%'}
+addEventListener('scroll',move,{passive:true});move();
+let last=performance.now();(function f(n){if(playing){py+=innerHeight*.22*Math.min(.05,(n-last)/1000);scrollTo(0,py);if(py>=$('#menu').offsetTop)setPlay(false)}last=n;requestAnimationFrame(f)})(last);
+})();
+</script>
